@@ -1,36 +1,29 @@
 import { Person } from '../interfaces/person.interface';
-import { randomUUID } from 'crypto';
+import { PersonRepository } from '../repositories/person.repository';
 
 export class PersonService {
-  private persons: Person[] = [];
+  constructor(private repository: PersonRepository) {}
 
-  getAll(): Person[] {
-    return this.persons;
+  getAll(): Promise<Person[]> {
+    return this.repository.getAll();
   }
 
-  getById(id: string): Person | undefined {
-    return this.persons.find((p) => p.id === id);
+  getById(id: string): Promise<Person | null> {
+    return this.repository.getById(id);
   }
 
-  create(personData: Omit<Person, 'id'>): Person {
-    const newPerson: Person = { id: randomUUID(), ...personData };
-    this.persons.push(newPerson);
-    return newPerson;
+  create(personData: Omit<Person, 'id'>): Promise<Person> {
+    return this.repository.create(personData);
   }
 
   update(
     id: string,
     personData: Partial<Omit<Person, 'id'>>
-  ): Person | undefined {
-    const index = this.persons.findIndex((p) => p.id === id);
-    if (index === -1) return undefined;
-    this.persons[index] = { ...this.persons[index], ...personData };
-    return this.persons[index];
+  ): Promise<Person | null> {
+    return this.repository.update(id, personData);
   }
 
-  delete(id: string): boolean {
-    const initialLength = this.persons.length;
-    this.persons = this.persons.filter((p) => p.id !== id);
-    return this.persons.length < initialLength;
+  delete(id: string): Promise<boolean> {
+    return this.repository.delete(id);
   }
 }
